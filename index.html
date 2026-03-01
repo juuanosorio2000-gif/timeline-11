@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Conflicto armado, ideologías y geopolítica en América Latina (1948–2016)</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --ink:#111827;
+      --muted:#6b7280;
+      --line:#d1d5db;
+      --accent:#1f3a8a;   /* azul institucional sobrio */
+      --accent2:#0f766e;  /* verde/teal sobrio */
+      --warn:#9a3412;
+      --shadow:0 10px 30px rgba(17,24,39,.08);
+      --radius:16px;
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--ink);
+      background:linear-gradient(180deg, #eef2ff, var(--bg) 38%, var(--bg));
+    }
+    header{
+      padding:28px 18px 16px;
+      max-width:1180px;
+      margin:0 auto;
+    }
+    .title{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      align-items:flex-end;
+      justify-content:space-between;
+    }
+    h1{
+      margin:0;
+      font-size:22px;
+      letter-spacing:.2px;
+    }
+    .subtitle{
+      margin:8px 0 0;
+      color:var(--muted);
+      font-size:13.5px;
+      line-height:1.35;
+      max-width:980px;
+    }
+    main{
+      max-width:1180px;
+      margin:0 auto;
+      padding:0 18px 26px;
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:16px;
+    }
+    @media (max-width: 980px){
+      main{grid-template-columns:1fr}
+    }
+    .card{
+      background:var(--card);
+      border:1px solid rgba(209,213,219,.85);
+      box-shadow:var(--shadow);
+      border-radius:var(--radius);
+      overflow:hidden;
+    }
+    .card-h{
+      padding:14px 14px 10px;
+      border-bottom:1px solid rgba(209,213,219,.75);
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .card-h h2{
+      margin:0;
+      font-size:14.5px;
+      letter-spacing:.15px;
+    }
+    .tools{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .pill{
+      border:1px solid rgba(209,213,219,.9);
+      background:#f9fafb;
+      color:var(--ink);
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:12.5px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .pill[aria-pressed="true"]{
+      border-color: rgba(31,58,138,.5);
+      background: rgba(31,58,138,.08);
+      color: var(--accent);
+      font-weight:600;
+    }
+    .pill:focus{outline:2px solid rgba(31,58,138,.25); outline-offset:2px}
+    .search{
+      border:1px solid rgba(209,213,219,.95);
+      background:#fff;
+      border-radius:999px;
+      padding:7px 12px;
+      font-size:12.5px;
+      width:240px;
+      max-width: 70vw;
+    }
+    .content{
+      padding:14px;
+    }
+
+    /* Timeline */
+    .timeline{
+      position:relative;
+      padding-left:22px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .timeline::before{
+      content:"";
+      position:absolute;
+      left:8px;
+      top:0;
+      bottom:0;
+      width:2px;
+      background: linear-gradient(var(--accent), rgba(31,58,138,.15));
+      border-radius:2px;
+    }
+    .event{
+      border:1px solid rgba(209,213,219,.9);
+      border-radius:14px;
+      padding:12px 12px 10px;
+      background:#fff;
+      display:grid;
+      grid-template-columns: 110px 1fr;
+      gap:10px;
+      cursor:pointer;
+      transition: transform .08s ease, box-shadow .12s ease;
+    }
+    .event:hover{transform: translateY(-1px); box-shadow: 0 10px 26px rgba(17,24,39,.08)}
+    .event[aria-selected="true"]{
+      border-color: rgba(31,58,138,.55);
+      box-shadow: 0 14px 34px rgba(31,58,138,.12);
+      background: linear-gradient(180deg, rgba(31,58,138,.06), #fff 60%);
+    }
+    .dot{
+      position:absolute;
+      left:3px;
+      width:12px;
+      height:12px;
+      border-radius:999px;
+      background: var(--accent);
+      border:2px solid #fff;
+      box-shadow: 0 6px 14px rgba(31,58,138,.25);
+      margin-top: 16px;
+    }
+    .when{
+      font-size:12px;
+      color:var(--muted);
+      font-weight:600;
+      letter-spacing:.2px;
+    }
+    .name{
+      margin:2px 0 0;
+      font-size:13.5px;
+      font-weight:800;
+      letter-spacing:.15px;
+    }
+    .tags{
+      margin-top:8px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+    }
+    .tag{
+      font-size:11.5px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(209,213,219,.85);
+      background:#f9fafb;
+      color:#111827;
+    }
+    .tag.blue{border-color: rgba(31,58,138,.35); background: rgba(31,58,138,.08); color: var(--accent)}
+    .tag.teal{border-color: rgba(15,118,110,.35); background: rgba(15,118,110,.08); color: var(--accent2)}
+    .tag.warn{border-color: rgba(154,52,18,.35); background: rgba(154,52,18,.08); color: var(--warn)}
+
+    /* Detail panel */
+    .detail h3{
+      margin:0;
+      font-size:15px;
+      letter-spacing:.15px;
+    }
+    .meta{
+      margin-top:6px;
+      color:var(--muted);
+      font-size:12.5px;
+      line-height:1.35;
+    }
+    .section{
+      margin-top:12px;
+      padding-top:12px;
+      border-top:1px dashed rgba(209,213,219,.9);
+    }
+    .section h4{
+      margin:0 0 8px;
+      font-size:13px;
+      letter-spacing:.15px;
+    }
+    ul{
+      margin:8px 0 0 18px;
+      padding:0;
+      color:#111827;
+      font-size:13px;
+      line-height:1.45;
+    }
+    .note{
+      font-size:12.5px;
+      line-height:1.4;
+      color:#111827;
+      background: rgba(15,118,110,.07);
+      border: 1px solid rgba(15,118,110,.25);
+      padding:10px 10px;
+      border-radius:12px;
+    }
+    .note strong{color: var(--accent2)}
+    .warnbox{
+      font-size:12.5px;
+      line-height:1.4;
+      color:#111827;
+      background: rgba(154,52,18,.06);
+      border: 1px solid rgba(154,52,18,.22);
+      padding:10px 10px;
+      border-radius:12px;
+    }
+    .warnbox strong{color: var(--warn)}
+    .grid2{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width: 980px){ .grid2{grid-template-columns:1fr} }
+
+    /* Map */
+    .mapWrap{
+      background: #fbfbff;
+      border:1px solid rgba(209,213,219,.85);
+      border-radius:14px;
+      padding:10px;
+    }
+    svg{width:100%; height:auto; display:block}
+    .country{
+      fill:#e5e7eb;
+      stroke:#9ca3af;
+      stroke-width:1;
+      transition: fill .12s ease, stroke .12s ease;
+    }
+    .country.active{
+      fill: rgba(31,58,138,.18);
+      stroke: rgba(31,58,138,.85);
+      stroke-width:1.2;
+    }
+    .country.south.active{
+      fill: rgba(154,52,18,.12);
+      stroke: rgba(154,52,18,.7);
+    }
+    .legend{
+      margin-top:8px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .key{
+      display:flex; align-items:center; gap:6px;
+      border:1px solid rgba(209,213,219,.85);
+      background:#fff;
+      border-radius:999px;
+      padding:4px 8px;
+    }
+    .swatch{width:12px;height:12px;border-radius:4px;border:1px solid rgba(156,163,175,.9)}
+    .swatch.col{background: rgba(31,58,138,.18); border-color: rgba(31,58,138,.35)}
+    .swatch.cono{background: rgba(154,52,18,.12); border-color: rgba(154,52,18,.25)}
+    footer{
+      max-width:1180px;
+      margin:0 auto;
+      padding:0 18px 24px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.35;
+    }
+    .smallprint{
+      border-top:1px solid rgba(209,213,219,.75);
+      padding-top:12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>Conflicto armado, ideologías y geopolítica en América Latina (1948–2016)</h1>
+      <div class="tools" aria-label="Controles principales">
+        <button class="pill" id="btnAll" aria-pressed="true" title="Ver todo">Todo</button>
+        <button class="pill" id="btnCol" aria-pressed="false" title="Filtrar Colombia">Colombia</button>
+        <button class="pill" id="btnCono" aria-pressed="false" title="Filtrar Cono Sur">Cono Sur</button>
+        <button class="pill" id="btnColdWar" aria-pressed="false" title="Filtrar Guerra Fría / Doctrina de Seguridad Nacional">Guerra Fría / DSN</button>
+        <input class="search" id="q" placeholder="Buscar: '1991', 'paramilitarismo', 'Cóndor'..." />
+      </div>
+    </div>
+    <p class="subtitle">
+      Recurso para 11° con enfoque analítico: relaciones entre conflicto interno, contexto hemisférico de la Guerra Fría,
+      Doctrina de Seguridad Nacional y dinámicas políticas en América Latina. Diseñado para comparar <strong>Colombia</strong>
+      con el <strong>Cono Sur</strong> (Chile, Argentina, Uruguay, Paraguay, Bolivia, Brasil) sin promover posturas ideológicas:
+      se prioriza evidencia, contexto, causalidad, consecuencias y debate crítico.
+    </p>
+  </header>
+
+  <main>
+    <!-- LEFT: Timeline -->
+    <section class="card" aria-label="Línea de tiempo">
+      <div class="card-h">
+        <h2>🗓️ Línea de tiempo (clic en cada evento para ver análisis)</h2>
+        <div class="tools">
+          <button class="pill" id="btnReset" aria-pressed="false" title="Reiniciar filtros y búsqueda">Reiniciar</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="timeline" id="timeline"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Detail + Map + Questions -->
+    <aside class="card" aria-label="Panel de análisis">
+      <div class="card-h">
+        <h2>🔎 Panel analítico (evento seleccionado)</h2>
+        <div class="tools">
+          <button class="pill" id="btnCompare" aria-pressed="true" title="Mostrar comparación Colombia vs Cono Sur">Comparar</button>
+          <button class="pill" id="btnQuestions" aria-pressed="true" title="Mostrar preguntas críticas">Preguntas</button>
+        </div>
+      </div>
+
+      <div class="content detail" id="detail">
+        <h3 id="dTitle">Selecciona un evento</h3>
+        <div class="meta" id="dMeta">Haz clic en un evento de la línea de tiempo para ver explicación, comparativo y preguntas.</div>
+
+        <div class="section">
+          <h4>🗺️ Mapa regional (orientativo)</h4>
+          <div class="mapWrap">
+            <!-- Mapa simplificado (no geográfico exacto): sirve para ubicar regiones y activar resaltado por evento -->
+            <svg viewBox="0 0 520 360" role="img" aria-label="Mapa regional simplificado de América del Sur">
+              <!-- bloques simplificados -->
+              <path id="colombia" class="country" d="M165 78 L210 72 L240 95 L230 130 L195 130 L170 110 Z" />
+              <path id="venezuela" class="country" d="M240 95 L280 90 L308 105 L292 128 L230 130 Z" />
+              <path id="ecuador" class="country" d="M170 110 L195 130 L182 155 L155 145 Z" />
+              <path id="peru" class="country" d="M182 155 L230 130 L248 170 L220 210 L178 195 Z" />
+              <path id="bolivia" class="country south" d="M248 170 L292 185 L278 228 L232 215 L220 210 Z" />
+              <path id="chile" class="country south" d="M220 210 L232 215 L222 310 L208 312 L198 230 Z" />
+              <path id="argentina" class="country south" d="M278 228 L340 230 L368 320 L300 330 L232 215 Z" />
+              <path id="uruguay" class="country south" d="M340 230 L372 232 L382 260 L354 262 Z" />
+              <path id="paraguay" class="country south" d="M292 185 L332 182 L340 230 L278 228 Z" />
+              <path id="brasil" class="country south" d="M308 105 L388 112 L430 190 L372 232 L340 230 L332 182 L292 185 L248 170 L280 140 Z" />
+
+              <!-- etiqueta -->
+              <text x="18" y="26" fill="#6b7280" font-size="13">Mapa simplificado (orientativo)</text>
+            </svg>
+
+            <div class="legend" aria-label="Leyenda del mapa">
+              <span class="key"><span class="swatch col"></span> Enfoque Colombia</span>
+              <span class="key"><span class="swatch cono"></span> Enfoque Cono Sur</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section" id="dExplainWrap" style="display:none">
+          <h4>📌 Explicación (hechos + contexto)</h4>
+          <div id="dExplain"></div>
+        </div>
+
+        <div class="section" id="dCompareWrap" style="display:none">
+          <h4>⚖️ Comparativo Colombia vs Cono Sur</h4>
+          <div class="grid2">
+            <div class="note" id="dCol"></div>
+            <div class="warnbox" id="dCono"></div>
+          </div>
+        </div>
+
+        <div class="section" id="dColdWrap" style="display:none">
+          <h4>🌍 Guerra Fría y Doctrina de Seguridad Nacional (DSN)</h4>
+          <div class="meta" id="dCold"></div>
+        </div>
+
+        <div class="section" id="dQWrap" style="display:none">
+          <h4>❓ Preguntas críticas (alto nivel)</h4>
+          <ul id="dQ"></ul>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="smallprint">
+      <strong>Uso sugerido (clase o plataforma):</strong> 1) lectura guiada del evento; 2) discusión comparativa (Colombia/Cono Sur);
+      3) responder 2–3 preguntas críticas con evidencia; 4) cierre: relación entre escalas (local–nacional–regional–global).
+      <br/>
+      <strong>Enfoque:</strong> análisis histórico y geopolítico; evitar propaganda; distinguir hechos, interpretaciones y debates.
+    </div>
+  </footer>
+
+  <script>
+    const EVENTS = [
+      {
+        id: "bogotazo",
+        when: "1948",
+        title: "El Bogotazo y polarización política",
+        regionTags: ["Colombia"],
+        themeTags: ["Violencia política", "Estado", "Sociedad"],
+        mapFocus: { col: true, cono: false },
+        explain: [
+          "El asesinato de Jorge Eliécer Gaitán desencadena protestas masivas, destrucción urbana y un quiebre de confianza política.",
+          "Se profundizan clivajes partidistas y tensiones entre centro–periferia; se amplifican dinámicas de violencia que marcarán décadas posteriores.",
+          "Clave analítica: diferenciar causas inmediatas (hecho detonante) de causas estructurales (desigualdad, tensiones políticas, institucionalidad frágil)."
+        ],
+        compareCol: [
+          "Colombia: conflicto con raíces en violencia partidista y disputas por poder local/regional; escalamiento progresivo hacia conflicto armado irregular.",
+          "Continuidades: fragmentación territorial y persistencia de violencias en áreas rurales."
+        ],
+        compareCono: [
+          "Cono Sur: en esta etapa, los procesos de polarización existen, pero el ciclo más intenso de represión estatal coordinada se dará sobre todo en los 70–80.",
+          "Diferencia: el quiebre institucional con dictaduras militares será más determinante en el Cono Sur que en Colombia."
+        ],
+        coldwar: "Inicio de la Guerra Fría (pos-1947) impulsa lecturas anticomunistas y de seguridad hemisférica, pero en 1948 el factor interno colombiano sigue siendo central.",
+        questions: [
+          "¿Qué distingue un detonante (evento) de una causa estructural (condición) en la explicación histórica?",
+          "¿Cómo influyen los medios, rumores y la comunicación política en la escalada de un conflicto urbano?",
+          "¿Qué evidencias usarías para medir el impacto del Bogotazo en el largo plazo (instituciones, economía, migración, violencia)?"
+        ]
+      },
+      {
+        id: "frente_nacional",
+        when: "1958–1974",
+        title: "Frente Nacional: pacto político e inclusión/exclusión",
+        regionTags: ["Colombia"],
+        themeTags: ["Instituciones", "Democracia", "Exclusión política"],
+        mapFocus: { col: true, cono: false },
+        explain: [
+          "Acuerdo entre partidos tradicionales para alternar el poder y reducir violencia partidista.",
+          "Logro: estabilización relativa en el centro político; Límite: restricciones a la competencia electoral y representación de nuevas fuerzas.",
+          "Clave analítica: evaluar efectos no intencionados de los pactos políticos sobre la oposición, periferias y movilización social."
+        ],
+        compareCol: [
+          "Colombia: institucionalidad formal se mantiene, pero con cierres de participación que alimentan conflictos por representación.",
+          "Surgen condiciones para que actores armados reclamen legitimidad en zonas rurales."
+        ],
+        compareCono: [
+          "Cono Sur: trayectorias diversas; en varios países la crisis político-económica desembocará en golpes militares (años 60–70).",
+          "Diferencia: en Cono Sur el quiebre institucional será abrupto; en Colombia, más bien coexistencia de régimen electoral con conflicto interno."
+        ],
+        coldwar: "La lógica de 'enemigo interno' se fortalece regionalmente. La DSN influye en políticas de orden público y contrainsurgencia, aunque con variaciones nacionales.",
+        questions: [
+          "¿Un pacto de élites puede reducir violencia a corto plazo y aumentar conflicto a largo plazo? Argumenta con razones y límites.",
+          "¿Cómo medirías 'inclusión política' más allá de elecciones (participación social, acceso a medios, garantías)?",
+          "¿Qué diferencias hay entre oposición legal y oposición armada en términos de incentivos y costos?"
+        ]
+      },
+      {
+        id: "farc_eln",
+        when: "1964",
+        title: "Surgimiento de FARC y ELN: guerrillas y conflicto irregular",
+        regionTags: ["Colombia"],
+        themeTags: ["Guerrillas", "Ruralidad", "Estado–territorio"],
+        mapFocus: { col: true, cono: false },
+        explain: [
+          "En 1964 se consolidan organizaciones guerrilleras con agendas políticas y estrategias armadas, en un contexto de desigualdad rural, disputas por tierra y seguridad.",
+          "El conflicto toma rasgos de guerra irregular: control territorial, redes de apoyo, confrontación con fuerzas estatales y dinámicas locales.",
+          "Clave analítica: distinguir ideología declarada de condiciones materiales y oportunidades estratégicas (geografía, debilidad estatal en periferias)."
+        ],
+        compareCol: [
+          "Colombia: persistencia de insurgencias por décadas, adaptación estratégica y relación cambiante con economías ilegales.",
+          "El territorio (montañas, selvas, fronteras) influye en la duración del conflicto."
+        ],
+        compareCono: [
+          "Cono Sur: existieron grupos armados (p. ej., Uruguay/Argentina/Chile), pero la respuesta estatal y los quiebres institucionales llevaron a ciclos distintos.",
+          "Diferencia: la represión estatal y dictaduras fueron más centrales; la duración y territorialidad de insurgencias fue menor en muchos casos."
+        ],
+        coldwar: "Guerra Fría favorece marcos ideológicos polarizados y apoyos externos indirectos. La DSN reconfigura doctrinas militares y políticas de seguridad internas.",
+        questions: [
+          "¿Qué factores explican la 'duración' de un conflicto: ideología, territorio, economía, instituciones o apoyo social? Prioriza y justifica.",
+          "¿Cómo cambia un actor armado cuando pasa de agenda política a dependencia de economías ilegales?",
+          "¿Qué indicadores permitirían evaluar control territorial sin caer en propaganda (fuentes, datos, triangulación)?"
+        ]
+      },
+      {
+        id: "condor",
+        when: "Años 1970",
+        title: "Operación Cóndor: coordinación represiva en el Cono Sur",
+        regionTags: ["Cono Sur"],
+        themeTags: ["Dictaduras", "Derechos humanos", "Cooperación interestatal"],
+        mapFocus: { col: false, cono: true },
+        explain: [
+          "Red de coordinación entre dictaduras del Cono Sur para perseguir opositores, con cooperación en inteligencia y acciones transfronterizas.",
+          "Impacto: sistematización de represión, desapariciones forzadas, exilios y debilitamiento de instituciones democráticas.",
+          "Nota metodológica: analizar con enfoque de derechos humanos, cadena de mando, archivos, testimonios y justicia transicional."
+        ],
+        compareCol: [
+          "Colombia: no participó formalmente en la Operación Cóndor; su conflicto se expresó principalmente como guerra interna irregular y violencia político-criminal.",
+          "Aun así, el contexto regional y la DSN influyeron en lenguajes de seguridad y prácticas contrainsurgentes (con diferencias)."
+        ],
+        compareCono: [
+          "Cono Sur: el Estado (y regímenes militares) articuló represión coordinada interestatal como política sistemática.",
+          "Diferencia clave: represión estatal transnacional vs. conflicto interno prolongado con múltiples actores (incluyendo economías ilegales)."
+        ],
+        coldwar: "La DSN y el anticomunismo operan como marco justificatorio. En varios países se reconfigura la seguridad como guerra interna contra el 'enemigo interno'.",
+        questions: [
+          "¿Qué evidencia distingue una política estatal sistemática de violencia (aparatos, coordinación, documentos) frente a violencia dispersa?",
+          "¿Cómo afecta a la sociedad el exilio y la censura en comparación con la guerra irregular territorial?",
+          "¿Qué riesgos existen al comparar casos distintos (falsas equivalencias) y cómo evitarlos?"
+        ],
+        disclaimer: "Colombia NO participó formalmente en Operación Cóndor. Se incluye para comparación regional y comprensión del Cono Sur en los 70."
+      },
+      {
+        id: "narco_param",
+        when: "Años 1980–1990",
+        title: "Narcotráfico y paramilitarismo: economías ilegales y reconfiguración del conflicto",
+        regionTags: ["Colombia"],
+        themeTags: ["Economías ilegales", "Paramilitarismo", "Violencia"],
+        mapFocus: { col: true, cono: false },
+        explain: [
+          "Expansión del narcotráfico incrementa recursos, armas y capacidad de corrupción, afectando instituciones y escalando violencia.",
+          "El paramilitarismo se articula en diversas regiones con lógicas contrainsurgentes, control social y disputas territoriales; aparecen alianzas y fragmentaciones.",
+          "Clave analítica: ver interacción entre incentivos económicos, control territorial, debilidad estatal y efectos sobre población civil."
+        ],
+        compareCol: [
+          "Colombia: el conflicto se 'hibrida' (político + criminal + territorial). La financiación cambia la escala del poder armado.",
+          "Consecuencias: desplazamiento, cambios en propiedad de la tierra, transformación urbana y crisis de legitimidad institucional."
+        ],
+        compareCono: [
+          "Cono Sur: transiciones democráticas avanzan en los 80; la violencia política cambia de forma, con énfasis en memoria, justicia y reparación.",
+          "Diferencia: en Colombia el ciclo armado se intensifica con economías ilegales; en Cono Sur el eje es la salida de dictaduras y justicia transicional."
+        ],
+        coldwar: "Aunque la Guerra Fría declina al final de los 80, persisten doctrinas de seguridad interna. El 'narcotráfico' se vuelve marco de seguridad internacional.",
+        questions: [
+          "¿Cómo cambia el conflicto cuando el financiamiento proviene de economías ilegales? Identifica 3 transformaciones verificables.",
+          "¿Qué impactos tiene el control armado sobre la vida cotidiana (escuela, comercio, participación política) y cómo se documentan?",
+          "¿Cómo diferenciar causas del narcotráfico y causas del conflicto sin reducirlo todo a una sola variable?"
+        ]
+      },
+      {
+        id: "constitucion_1991",
+        when: "1991",
+        title: "Constitución de 1991: apertura democrática y nuevos derechos",
+        regionTags: ["Colombia"],
+        themeTags: ["Constitución", "Derechos", "Participación"],
+        mapFocus: { col: true, cono: false },
+        explain: [
+          "Reforma constitucional amplia derechos, crea mecanismos de participación y fortalece marcos de protección (p. ej., tutela).",
+          "Coexiste con intensificación del conflicto en varias regiones: tensión entre avance normativo e implementación desigual.",
+          "Clave analítica: separar 'diseño institucional' de 'capacidad estatal' y de 'realidades territoriales'."
+        ],
+        compareCol: [
+          "Colombia: avance jurídico-político significativo; desafío: hacer efectivo el Estado social en territorios con control armado.",
+          "Permite marcos para paz, participación y garantías, pero no elimina por sí sola las dinámicas de violencia."
+        ],
+        compareCono: [
+          "Cono Sur: en varios países se reforman instituciones posdictadura, con énfasis en verdad, justicia, memoria y consolidación democrática.",
+          "Diferencia: el reto central en Cono Sur es consolidar democracia tras dictaduras; en Colombia, consolidar democracia mientras continúa el conflicto."
+        ],
+        coldwar: "Fin de la Guerra Fría reordena agendas: democratización, derechos humanos y nuevas economías políticas regionales; pero quedan inercias de seguridad interna.",
+        questions: [
+          "¿Qué significa que un derecho exista en la norma pero no en la práctica? Da ejemplos verificables.",
+          "¿Cómo evaluarías la Constitución del 91 en 3 escalas: nacional, regional y local?",
+          "¿Qué límites tiene la reforma institucional cuando hay actores armados controlando territorio?"
+        ]
+      },
+      {
+        id: "paz_2016",
+        when: "2016",
+        title: "Proceso de Paz 2016: acuerdos, transiciones y retos",
+        regionTags: ["Colombia"],
+        themeTags: ["Paz", "Justicia transicional", "Reintegración"],
+        mapFocus: { col: true, cono: false },
+        explain: [
+          "Acuerdo de paz con una de las principales guerrillas: desarme, reintegración, mecanismos de justicia transicional y compromisos de implementación.",
+          "Retos: seguridad territorial, sustitución de economías ilegales, reparación de víctimas, y disputa por control en zonas históricamente periféricas.",
+          "Clave analítica: diferenciar 'firma' vs 'implementación' y usar indicadores (violencia, presencia estatal, desarrollo local, participación)."
+        ],
+        compareCol: [
+          "Colombia: transición compleja con persistencia de violencias en algunas regiones; debate sobre eficacia de implementación y garantías.",
+          "La paz se mide en capacidades estatales, seguridad de líderes sociales, oportunidades económicas y verdad/reparación."
+        ],
+        compareCono: [
+          "Cono Sur: experiencias de transición (posdictadura) aportan lecciones sobre memoria, verdad, justicia, reformas y reconciliación.",
+          "Diferencia: Colombia negocia en medio de conflicto y economías ilegales; Cono Sur transiciona tras regímenes militares con estructuras represivas estatales."
+        ],
+        coldwar: "Contexto ya pos-Guerra Fría: el debate se centra más en derechos, víctimas, territorio, crimen organizado y gobernanza que en bipolaridad ideológica.",
+        questions: [
+          "¿Qué indicadores usarías para evaluar implementación (corto, mediano y largo plazo) sin caer en opiniones?",
+          "¿Qué tensiones existen entre justicia, verdad, reparación y estabilidad política? Propón un balance argumentado.",
+          "¿Qué lecciones comparativas sirven de Cono Sur a Colombia, y cuáles no aplican por diferencias estructurales?"
+        ]
+      }
+    ];
+
+    const elTimeline = document.getElementById("timeline");
+    const elQ = document.getElementById("q");
+    const btnAll = document.getElementById("btnAll");
+    const btnCol = document.getElementById("btnCol");
+    const btnCono = document.getElementById("btnCono");
+    const btnColdWar = document.getElementById("btnColdWar");
+    const btnReset = document.getElementById("btnReset");
+    const btnCompare = document.getElementById("btnCompare");
+    const btnQuestions = document.getElementById("btnQuestions");
+
+    const dTitle = document.getElementById("dTitle");
+    const dMeta = document.getElementById("dMeta");
+    const dExplainWrap = document.getElementById("dExplainWrap");
+    const dExplain = document.getElementById("dExplain");
+    const dCompareWrap = document.getElementById("dCompareWrap");
+    const dCol = document.getElementById("dCol");
+    const dCono = document.getElementById("dCono");
+    const dColdWrap = document.getElementById("dColdWrap");
+    const dCold = document.getElementById("dCold");
+    const dQWrap = document.getElementById("dQWrap");
+    const dQ = document.getElementById("dQ");
+
+    let state = {
+      filter: "all",      // all | col | cono | coldwar
+      q: "",
+      selectedId: null,
+      showCompare: true,
+      showQuestions: true
+    };
+
+    function tagClass(t){
+      const low = t.toLowerCase();
+      if (low.includes("colombia")) return "tag blue";
+      if (low.includes("cono sur")) return "tag warn";
+      if (low.includes("guerra fría") || low.includes("dsn") || low.includes("seguridad")) return "tag teal";
+      return "tag";
+    }
+
+    function matchesFilter(ev){
+      if (state.filter === "all") return true;
+      if (state.filter === "col") return ev.regionTags.includes("Colombia");
+      if (state.filter === "cono") return ev.regionTags.includes("Cono Sur");
+      if (state.filter === "coldwar"){
+        const text = (ev.coldwar + " " + ev.themeTags.join(" ") + " " + ev.title).toLowerCase();
+        return text.includes("guerra") || text.includes("seguridad") || text.includes("dsn");
+      }
+      return true;
+    }
+
+    function matchesQuery(ev){
+      const q = state.q.trim().toLowerCase();
+      if (!q) return true;
+      const blob = (ev.when + " " + ev.title + " " + ev.regionTags.join(" ") + " " + ev.themeTags.join(" ") + " " + ev.explain.join(" ") + " " + (ev.disclaimer||"")).toLowerCase();
+      return blob.includes(q);
+    }
+
+    function renderTimeline(){
+      elTimeline.innerHTML = "";
+      const list = EVENTS.filter(matchesFilter).filter(matchesQuery);
+
+      list.forEach(ev=>{
+        const wrap = document.createElement("div");
+        wrap.style.position = "relative";
+
+        const dot = document.createElement("div");
+        dot.className = "dot";
+        wrap.appendChild(dot);
+
+        const card = document.createElement("div");
+        card.className = "event";
+        card.setAttribute("role","option");
+        card.setAttribute("tabindex","0");
+        const selected = state.selectedId === ev.id;
+        card.setAttribute("aria-selected", selected ? "true" : "false");
+
+        card.addEventListener("click", ()=>selectEvent(ev.id));
+        card.addEventListener("keydown", (e)=>{
+          if (e.key === "Enter" || e.key === " "){
+            e.preventDefault();
+            selectEvent(ev.id);
+          }
+        });
+
+        const left = document.createElement("div");
+        left.innerHTML = `<div class="when">${ev.when}</div>`;
+
+        const right = document.createElement("div");
+        right.innerHTML = `<div class="name">${ev.title}</div>`;
+
+        const tags = document.createElement("div");
+        tags.className = "tags";
+
+        [...ev.regionTags, ...ev.themeTags].forEach(t=>{
+          const span = document.createElement("span");
+          span.className = tagClass(t);
+          span.textContent = t;
+          tags.appendChild(span);
+        });
+
+        // etiqueta DSN/Guerra Fría para navegación rápida
+        if ((ev.coldwar||"").toLowerCase().includes("guerra") || (ev.coldwar||"").toLowerCase().includes("seguridad")){
+          const span = document.createElement("span");
+          span.className = "tag teal";
+          span.textContent = "Guerra Fría / DSN";
+          tags.appendChild(span);
+        }
+
+        // aclaración Colombia no participa formalmente en Cóndor
+        if (ev.disclaimer){
+          const span = document.createElement("span");
+          span.className = "tag warn";
+          span.textContent = "Aclaración";
+          tags.appendChild(span);
+        }
+
+        right.appendChild(tags);
+
+        card.appendChild(left);
+        card.appendChild(right);
+        wrap.appendChild(card);
+        elTimeline.appendChild(wrap);
+      });
+
+      // Autoselección si no hay selección o si se filtró fuera
+      if (!state.selectedId || !list.some(e=>e.id===state.selectedId)){
+        if (list.length) selectEvent(list[0].id, true);
+        else clearDetail();
+      }
+    }
+
+    function clearMap(){
+      ["colombia","venezuela","ecuador","peru","bolivia","chile","argentina","uruguay","paraguay","brasil"].forEach(id=>{
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove("active");
+      });
+    }
+
+    function focusMap(ev){
+      clearMap();
+      const col = document.getElementById("colombia");
+      const southIds = ["chile","argentina","uruguay","paraguay","bolivia","brasil"];
+      if (ev.mapFocus?.col && col) col.classList.add("active");
+      if (ev.mapFocus?.cono){
+        southIds.forEach(id=>{
+          const el = document.getElementById(id);
+          if (el) el.classList.add("active");
+        });
+      }
+    }
+
+    function selectEvent(id, silent){
+      state.selectedId = id;
+      const ev = EVENTS.find(e=>e.id===id);
+      if (!ev) return;
+
+      // rerender selection state
+      document.querySelectorAll(".event").forEach(el=>{
+        const is = el.textContent.includes(ev.title) && el.querySelector(".name")?.textContent === ev.title;
+        // Recalcular con dataset sería mejor; para simplicidad, se rerenderiza.
+      });
+      renderTimeline();
+
+      dTitle.textContent = `${ev.when} — ${ev.title}`;
+      dMeta.innerHTML = `
+        <strong>Región:</strong> ${ev.regionTags.join(", ")} ·
+        <strong>Ejes:</strong> ${ev.themeTags.join(", ")}
+        ${ev.disclaimer ? `<div style="margin-top:8px" class="warnbox"><strong>Aclaración:</strong> ${ev.disclaimer}</div>` : ""}
+      `;
+
+      // Explain
+      dExplainWrap.style.display = "block";
+      dExplain.innerHTML = `<ul>${ev.explain.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+
+      // Compare toggle
+      dCompareWrap.style.display = state.showCompare ? "block" : "none";
+      dCol.innerHTML = `<strong>Colombia:</strong><ul>${ev.compareCol.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+      dCono.innerHTML = `<strong>Cono Sur:</strong><ul>${ev.compareCono.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+
+      // Cold war section
+      dColdWrap.style.display = "block";
+      dCold.textContent = ev.coldwar;
+
+      // Questions toggle
+      dQWrap.style.display = state.showQuestions ? "block" : "none";
+      dQ.innerHTML = ev.questions.map(x=>`<li>${x}</li>`).join("");
+
+      focusMap(ev);
+
+      if (!silent){
+        // subir panel en móvil
+        if (window.innerWidth < 980){
+          document.getElementById("detail").scrollIntoView({behavior:"smooth", block:"start"});
+        }
+      }
+    }
+
+    // Controls
+    function setFilter(which){
+      state.filter = which;
+      btnAll.setAttribute("aria-pressed", which==="all");
+      btnCol.setAttribute("aria-pressed", which==="col");
+      btnCono.setAttribute("aria-pressed", which==="cono");
+      btnColdWar.setAttribute("aria-pressed", which==="coldwar");
+      renderTimeline();
+    }
+
+    btnAll.addEventListener("click", ()=>setFilter("all"));
+    btnCol.addEventListener("click", ()=>setFilter("col"));
+    btnCono.addEventListener("click", ()=>setFilter("cono"));
+    btnColdWar.addEventListener("click", ()=>setFilter("coldwar"));
+
+    elQ.addEventListener("input", (e)=>{
+      state.q = e.target.value || "";
+      renderTimeline();
+    });
+
+    btnReset.addEventListener("click", ()=>{
+      state = {...state, filter:"all", q:""};
+      elQ.value = "";
+      setFilter("all");
+      renderTimeline();
+    });
+
+    btnCompare.addEventListener("click", ()=>{
+      state.showCompare = !state.showCompare;
+      btnCompare.setAttribute("aria-pressed", state.showCompare ? "true":"false");
+      dCompareWrap.style.display = state.showCompare ? "block":"none";
+    });
+
+    btnQuestions.addEventListener("click", ()=>{
+      state.showQuestions = !state.showQuestions;
+      btnQuestions.setAttribute("aria-pressed", state.showQuestions ? "true":"false");
+      dQWrap.style.display = state.showQuestions ? "block":"none";
+    });
+
+    function clearDetail(){
+      dTitle.textContent = "Sin resultados con esos filtros";
+      dMeta.textContent = "Ajusta filtros o búsqueda.";
+      dExplainWrap.style.display = "none";
+      dCompareWrap.style.display = "none";
+      dColdWrap.style.display = "none";
+      dQWrap.style.display = "none";
+      clearMap();
+    }
+
+    // Init
+    renderTimeline();
+  </script>
+</body>
+</html>
